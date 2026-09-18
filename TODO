@@ -1,0 +1,3 @@
+explosions:
+ - make a struct for explosions
+ - fix the rendering and removing explosions (395) + cleanup (295)

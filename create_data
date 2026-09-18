@@ -1,0 +1,22 @@
+for file in ./resources/images/*; do 
+    if [ -f "$file" ]; then 
+        filename=$(echo "$file" | cut -c 20-)
+        xxd -i $(echo "$file") > $(echo "${filename%.*}")_data.h 
+    fi 
+done
+
+
+for file in ./resources/sounds/*; do 
+    if [ -f "$file" ]; then 
+        filename=$(echo "$file" | cut -c 20-)
+        xxd -i $(echo "$file") > $(echo "${filename%.*}")_data.h 
+    fi 
+done
+
+
+for file in ./resources/music/*; do 
+    if [ -f "$file" ]; then 
+        filename=$(echo "$file" | cut -c 19-)
+        xxd -i $(echo "$file") > $(echo "${filename%.*}")_data.h 
+    fi 
+done
