@@ -5,29 +5,6 @@
 #include <math.h>
 #include <time.h>
 
-#include "rat_data.h"
-#include "ratfall_data.h"
-#include "ratheld_data.h"
-#include "ratlay_data.h"
-
-#include "cursor_data.h"
-#include "cursorheld_data.h"
-#include "cursorgrab_data.h"
-
-#include "explosion_data.h"
-
-#include "squeak_data.h"
-#include "splat_data.h"
-#include "explode_data.h"
-
-#include "dialtone_data.h"
-#include "spamton_data.h"
-#include "acidtunnel_data.h"
-#include "lostgirl_data.h"
-#include "ferriswheel_data.h"
-#include "friendship_data.h"
-#include "hipshop_data.h"
-
 void addPoints(uint32_t *points, int n) {
     *points += n;
 }
@@ -47,8 +24,6 @@ float pointToRatDistance(int ratX, int ratY, int r, int x, int y) {
 bool pointTouchingRat(int ratX, int ratY, int r, int x, int y) {
     int distX = abs(ratX - x);
     int distY = abs(ratY - y);
-
-
     float dist = sqrt(pow(distX, 2) + pow(distY, 2));
 
     return (dist > r) ? false : true;
@@ -57,12 +32,10 @@ Vector2 pointRelativeToRatMiddle(int ratX, int ratY, int r, int x, int y) {
     // i spent so much thinking about this elaborate problem, only to realise I'm fucking stupid and someone has already done this, jesus fucking christ
     int distX = ratX - x;
     int distY = ratY - y;
-
     int a = r*(sqrt(2)+1) - distX;
     int b = r*(sqrt(2)+1) - distY;
 
     return (Vector2){a, b};
-
 }
 
 
@@ -109,7 +82,6 @@ void updateRat(int *posX, int *posY, float *velX, float *velY, int r, float g, i
                 *posY = groundY - r;
                 *velY = 0;
             }
-
         }
     }
 
@@ -118,7 +90,11 @@ void updateRat(int *posX, int *posY, float *velX, float *velY, int r, float g, i
 
 
 
-typedef struct {double t0; double dur; bool active;} Timer;
+typedef struct {
+    double t0;
+    double dur;
+    bool active;
+} Timer;
 
 void startTimer(Timer *t, double seconds) {
     t->t0 = GetTime();
@@ -136,10 +112,8 @@ int main(void)
 {
     const int screenWidth = 800;
     const int screenHeight = 450;
-
     InitWindow(screenWidth, screenHeight, "rat");
     InitAudioDevice();
-
 
     int posX = 400;
     int posY = 225;
@@ -158,14 +132,14 @@ int main(void)
     Timer explosionLifeTimer = {0};
 
 
-    Image rat = LoadImageFromMemory(".png", __resources_images_rat_png, __resources_images_rat_png_len);
-    Image ratFall = LoadImageFromMemory(".png", __resources_images_ratfall_png, __resources_images_ratfall_png_len);
-    Image ratHeld = LoadImageFromMemory(".png", __resources_images_ratheld_png, __resources_images_ratheld_png_len);
-    Image ratLay = LoadImageFromMemory(".png", __resources_images_ratlay_png, __resources_images_ratlay_png_len);
-    Image cursor = LoadImageFromMemory(".png", __resources_images_cursor_png, __resources_images_cursor_png_len);
-    Image cursorgrab = LoadImageFromMemory(".png", __resources_images_cursorgrab_png, __resources_images_cursorgrab_png_len);
-    Image cursorheld = LoadImageFromMemory(".png", __resources_images_cursorheld_png, __resources_images_cursorheld_png_len);
-    Image explosion = LoadImageFromMemory(".png", __resources_images_explosion_png, __resources_images_explosion_png_len);
+    Image rat = LoadImage("resources/images/rat.png");
+    Image ratFall = LoadImage("resources/images/ratfall.png");
+    Image ratHeld = LoadImage("resources/images/ratheld.png");
+    Image ratLay = LoadImage("resources/images/ratlay.png");
+    Image cursor = LoadImage("resources/images/cursor.png");
+    Image cursorgrab = LoadImage("resources/images/cursorgrab.png");
+    Image cursorheld = LoadImage("resources/images/cursorheld.png");
+    Image explosion = LoadImage("resources/images/explosion.png");
     Texture2D txtRat = LoadTextureFromImage(rat);
     Texture2D txtRatFall = LoadTextureFromImage(ratFall);
     Texture2D txtRatHeld = LoadTextureFromImage(ratHeld);
@@ -183,9 +157,9 @@ int main(void)
     UnloadImage(cursorheld);
     UnloadImage(explosion);
 
-    Wave squeakWave = LoadWaveFromMemory(".mp3", __resources_sounds_squeak_mp3, __resources_sounds_squeak_mp3_len);
-    Wave splatWave = LoadWaveFromMemory(".mp3", __resources_sounds_splat_mp3, __resources_sounds_splat_mp3_len);
-    Wave explodeWave = LoadWaveFromMemory(".mp3", __resources_sounds_explode_mp3, __resources_sounds_explode_mp3_len);
+    Wave squeakWave = LoadWave("resources/sounds/squeak.mp3");
+    Wave splatWave = LoadWave("resources/sounds/splat.mp3");
+    Wave explodeWave = LoadWave("resources/sounds/explode.mp3");
     Sound squeak = LoadSoundFromWave(squeakWave);
     Sound splat = LoadSoundFromWave(splatWave);
     Sound explode = LoadSoundFromWave(explodeWave);
@@ -194,9 +168,7 @@ int main(void)
     UnloadWave(explodeWave);
     float soundVolume = 1;
 
-
-
-    Music music = LoadMusicStreamFromMemory(".mp3", __resources_music_dialtone_mp3, __resources_music_dialtone_mp3_len);
+    Music music = LoadMusicStream("resources/music/dialtone.mp3");
     int currentMusic = 0;
     float musicVolume = 1;
     music.looping = false;
@@ -220,9 +192,7 @@ int main(void)
     HideCursor();
     srand(time(NULL));
 
-    while (!WindowShouldClose())
-    {
-
+    while (!WindowShouldClose()){
         float wheel = GetMouseWheelMove();
         float mouseX = GetMousePosition().x;
         float mouseY = GetMousePosition().y;
@@ -274,7 +244,6 @@ int main(void)
             stopTimer(&explodeTimer);
         }
 
-
         if(wheel != 0) {
             if(mouseX > 0 && mouseX < 22) {
 
@@ -286,10 +255,7 @@ int main(void)
                 SetMusicVolume(music, musicVolume);
             }
             if(mouseX >= 22 && mouseX < 37) {
-
-                if(soundVolume <= 2 && soundVolume >= 0){
-                    soundVolume += wheel/10;
-                }
+                if(soundVolume <= 2 && soundVolume >= 0) soundVolume += wheel/10;
                 if(soundVolume > 2) soundVolume = 2;
                 if(soundVolume < 0) soundVolume = 0;
                 SetSoundVolume(squeak, soundVolume);
@@ -299,20 +265,17 @@ int main(void)
         }
         UpdateMusicStream(music);
 
-
-        
-
         if(!IsMusicStreamPlaying(music)) {
             UnloadMusicStream(music);
             currentMusic = rand() % 7;
             switch (currentMusic) {
-                case 0: music = LoadMusicStreamFromMemory(".mp3", __resources_music_dialtone_mp3, __resources_music_dialtone_mp3_len); break;
-                case 1: music = LoadMusicStreamFromMemory(".mp3", __resources_music_spamton_mp3, __resources_music_spamton_mp3_len); break;
-                case 2: music = LoadMusicStreamFromMemory(".mp3", __resources_music_lostgirl_mp3, __resources_music_lostgirl_mp3_len); break;
-                case 3: music = LoadMusicStreamFromMemory(".mp3", __resources_music_acidtunnel_mp3, __resources_music_acidtunnel_mp3_len); break;
-                case 4: music = LoadMusicStreamFromMemory(".mp3", __resources_music_ferriswheel_mp3, __resources_music_ferriswheel_mp3_len); break;
-                case 5: music = LoadMusicStreamFromMemory(".mp3", __resources_music_friendship_mp3, __resources_music_friendship_mp3_len); break;
-                case 6: music = LoadMusicStreamFromMemory(".mp3", __resources_music_hipshop_mp3, __resources_music_hipshop_mp3_len); break;
+                case 0: music = LoadMusicStream("resources/music/dialtone.mp3"); break;
+                case 1: music = LoadMusicStream("resources/music/spamton.mp3"); break;
+                case 2: music = LoadMusicStream("resources/music/lostgirl.mp3"); break;
+                case 3: music = LoadMusicStream("resources/music/acidtunnel.mp3"); break;
+                case 4: music = LoadMusicStream("resources/music/ferriswheel.mp3"); break;
+                case 5: music = LoadMusicStream("resources/music/friendship.mp3"); break;
+                case 6: music = LoadMusicStream("resources/music/hipshop.mp3"); break;
             }
             music.looping = false;
             SetMusicVolume(music, musicVolume);
@@ -320,29 +283,15 @@ int main(void)
             PlayMusicStream(music);
         }
 
-
-
-        if(IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE)) {
-            debug = !debug;
-        }
-
-
+        if(IsMouseButtonPressed(MOUSE_BUTTON_MIDDLE)) debug = !debug;
 
         BeginDrawing();
-
             ClearBackground(RAYWHITE);
-
             textWidth = MeasureText(TextFormat("%i", points), 20);
             DrawText(TextFormat("%i", points), screenWidth/2-textWidth/2, 200, 20, LIGHTGRAY);
-
             DrawRectangle(0, groundY-50, screenWidth, groundY, LIGHTGRAY);
-
             // color = #27345F color
-
-            
-
-             // 37 on ground
-
+            // 37 on ground
             if(posY < groundY-r) {
                 shadowSize = posY/10;
                 DrawEllipse(posX, (state != 3) ? groundY : groundY-20, shadowSize, shadowSize/2, (Color){0, 0, 0, posY > 0 ? posY/3.7 : 0});
@@ -357,7 +306,6 @@ int main(void)
                 state = 3;
             }
             
-
             if(velY == 0 && !IsMouseButtonDown(MOUSE_BUTTON_LEFT && ratTouchingGround(posY, groundY, r)) && state != 3) state = 0;
             if(velY == 0 && IsMouseButtonDown(MOUSE_BUTTON_LEFT) && pointTouchingRat(posX, posY, r, mouseX, mouseY)) state = 1;
             if(velY != 0 && !ratTouchingGround(posY, groundY, r) && state != 3) state = 2;
@@ -368,7 +316,6 @@ int main(void)
                 case 2: drawRat(posX, posY, 1, txtRatFall, WHITE); break;
                 case 3: drawRat(posX, posY, 1, txtRatLay, WHITE); break;
             }
-
 
             if(musicVolume <= .2) {
                 DrawRectangleGradientV(10, 0, 10, 50*musicVolume, (Color){0, 100, 0, 255}, (Color){0, 255, 0, 255});
@@ -395,8 +342,8 @@ int main(void)
             }
 
 
-
-
+            
+            // huh
             for(int i = exN-1; i > 0; i--) {
                 DrawTextureEx(txtExplosion, explosions[i], 0, 1, WHITE);
                 if(!explosionLifeTimer.active) startTimer(&explosionLifeTimer, 1);
@@ -408,10 +355,6 @@ int main(void)
                     explosions = realloc(explosions, exS*sizeof(Vector2));
                 }
             }
-
-
-
-
 
             if(pointTouchingRat(posX, posY, r, mouseX, mouseY)) {
                 if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
@@ -427,7 +370,6 @@ int main(void)
                 case 1: DrawTextureEx(txtCursorGrab, (Vector2){mouseX, mouseY}, 0.0f, 1, WHITE); break;
                 case 2: DrawTextureEx(txtCursorHeld, (Vector2){mouseX, mouseY}, 0.0f, 1, WHITE); break;
             }
-
 
             if(debug) {
                 drawDebug(posX, posY, r, velX, velY, g, groundY, screenHeight, screenWidth, state, mouseX, mouseY, musicVolume, soundVolume, currentMusic);
