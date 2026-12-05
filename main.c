@@ -108,6 +108,11 @@ void stopTimer(Timer *t) {
     t->active = false;
 }
 
+typedef struct {
+    Timer lifeTimer;
+    Vector2 position;
+} Explosion;
+
 int main(void)
 {
     const int screenWidth = 800;
@@ -185,7 +190,7 @@ int main(void)
 
     int exS = 1;
     int exN = 0;
-    Vector2 *explosions = (Vector2*)malloc(exS*sizeof(Vector2));
+    Explosion *explosions = (Explosion*)malloc(exS*sizeof(Explosion));
     
 
     SetTargetFPS(30);
@@ -221,27 +226,6 @@ int main(void)
         if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && pointTouchingRat(posX, posY, r, mouseX, mouseY)) {
             addPoints(&points, 1);
             PlaySound(squeak);
-        }
-
-        if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && pointTouchingRat(posX, posY, r, mouseX, mouseY)) {
-            if(!explodeTimer.active) startTimer(&explodeTimer, 1.0);
-
-            if(timerFinished(explodeTimer) && !explosionLifeTimer.active) {
-                PlaySound(explode);
-                stopTimer(&explodeTimer);
-
-                exN ++;
-                if(exN >= exS) {
-                    exS += exN-exS;
-                    explosions = realloc(explosions, exS*sizeof(Vector2));
-                }
-                explosions[exS-1] = (Vector2){posX-50, posY-50};
-
-                velY = -20;
-                state = 3;
-            }
-        } else {
-            stopTimer(&explodeTimer);
         }
 
         if(wheel != 0) {
@@ -342,19 +326,45 @@ int main(void)
             }
 
 
+            if(IsMouseButtonDown(MOUSE_BUTTON_RIGHT) && pointTouchingRat(posX, posY, r, mouseX, mouseY)) {
+                if(!explodeTimer.active) startTimer(&explodeTimer, 1.0);
+
+                if(timerFinished(explodeTimer)) {
+                    PlaySound(explode);
+                    SetSoundVolume(explode, soundVolume);
+                    stopTimer(&explodeTimer);
+
+                    exN ++;
+                    if(exN >= exS) {
+                        exS += exN-exS;
+                        explosions = realloc(explosions, exS*sizeof(Explosion));
+                    }
+                    explosions[exN-1] = (Explosion){
+                        (Timer){0},
+                        (Vector2){posX-50, posY-50}};
+
+                    velY = -20;
+                    state = 3;
+                }
+            } else {
+                stopTimer(&explodeTimer);
+            }
             
             // huh
-            for(int i = exN-1; i > 0; i--) {
-                DrawTextureEx(txtExplosion, explosions[i], 0, 1, WHITE);
-                if(!explosionLifeTimer.active) startTimer(&explosionLifeTimer, 1);
-                if(timerFinished(explosionLifeTimer)) {
-                    PlaySound(explode);
-                    stopTimer(&explosionLifeTimer);
+            for(int i = exN-1; i >= 0; i--) {
+                Explosion *e = &explosions[i];
+                DrawTextureEx(txtExplosion, e->position, 0, 1, WHITE);
+                if(!e->lifeTimer.active) startTimer(&e->lifeTimer, .2);
+                if(timerFinished(e->lifeTimer)) {
+                    // remove `e` from the array
+                    stopTimer(&e->lifeTimer);
                     exN --;
                     exS --;
-                    explosions = realloc(explosions, exS*sizeof(Vector2));
+                    explosions = realloc(explosions, exS*sizeof(Explosion));
                 }
             }
+
+            
 
             if(pointTouchingRat(posX, posY, r, mouseX, mouseY)) {
                 if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {

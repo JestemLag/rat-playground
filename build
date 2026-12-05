@@ -1,1 +1,1 @@
-gcc main.c -o out -lraylib -lGL -lm -lpthread -ldl -lrt -lX11 -Werror -Wall 
+gcc main.c -o out -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
